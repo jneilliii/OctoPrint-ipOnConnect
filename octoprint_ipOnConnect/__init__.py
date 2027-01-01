@@ -9,32 +9,36 @@ class ipOnConnectPlugin(octoprint.plugin.SettingsPlugin,
 						octoprint.plugin.StartupPlugin,
 						octoprint.plugin.EventHandlerPlugin,
 						octoprint.plugin.TemplatePlugin):
-						
+
 	##~~ SettingsPlugin mixin
-	
+
 	def get_settings_defaults(self):
 		return dict(delay=0,addTrailingChar=False,useM70=0,displayTime="10",showHostname=False)
-						
+
 	##~~ StartupPlugin mixin
-	
-	def on_after_startup(self):	
+
+	def on_after_startup(self):
 		t = threading.Timer(int(self._settings.get(["delay"])),self.get_ip_and_send)
 		t.start()
-		
-	##-- EventHandler mixin 
-	
+
+	##-- EventHandler mixin
+
 	def on_event(self, event, payload):
 		if event == "Connected" or event == "ConnectivityChanged" or event == "PrintDone" or event == "PrintFailed":
 			t = threading.Timer(int(self._settings.get(["delay"])),self.get_ip_and_send)
+			t.daemon = True
 			t.start()
-			
+
 	##~~ TemplatePlugin mixin
+
+	def is_template_autoescaped(self):
+		return True
 
 	def get_template_configs(self):
 		return [dict(type='settings', custom_bindings=False, template='ipOnConnect_settings.jinja2')]
 
 	##~~ Utility functions
-	
+
 	def get_ip_and_send(self):
 		server_ip = [(s.connect((self._settings.global_get(["server","onlineCheck","host"]), self._settings.global_get(["server","onlineCheck","port"]))), s.getsockname()[0], s.close()) for s in [socket.socket(socket.AF_INET, socket.SOCK_DGRAM)]][0][1]
 		if self._settings.get(["showHostname"]) == True:
