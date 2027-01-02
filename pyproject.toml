@@ -6,7 +6,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "OctoPrint-ipOnConnect"
-version = "0.2.5"
+version = "0.2.6"
 description = "A plugin that will send ip information to LCD panel and web UI on connect."
 authors = [
     { name = "jneilliii", email = "jneilliii@gmail.com" },
