@@ -19,6 +19,7 @@ class ipOnConnectPlugin(octoprint.plugin.SettingsPlugin,
 
 	def on_after_startup(self):
 		t = threading.Timer(int(self._settings.get(["delay"])),self.get_ip_and_send)
+		t.daemon = True
 		t.start()
 
 	##-- EventHandler mixin
